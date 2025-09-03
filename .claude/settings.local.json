@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(\\/**)",
+      "Read(D:\\workspace\\SayKo\\backend/**)",
+      "Read(D:\\workspace\\SayKo\\backend/**)",
+      "Read(D:\\workspace\\SayKo\\backend/**)",
+      "Read(D:\\workspace\\SayKo\\backend/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

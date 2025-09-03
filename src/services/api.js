@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { NewsArticle, WordExplanation, Quiz } from '../types';
 
 // React Native 플랫폼별 URL 설정
 // Android 에뮬레이터: 10.0.2.2
@@ -49,29 +48,29 @@ api.interceptors.response.use(
 );
 
 export const newsApi = {
-  getTodayNews: async (): Promise<NewsArticle[]> => {
+  getTodayNews: async () => {
     const response = await api.get('/news/today');
     return response.data;
   },
 
-  getArticleById: async (id: string): Promise<NewsArticle> => {
+  getArticleById: async (id) => {
     const response = await api.get(`/news/article/${id}`);
     return response.data;
   },
 };
 
 export const learningApi = {
-  explainWord: async (word: string, context?: string): Promise<WordExplanation> => {
+  explainWord: async (word, context) => {
     const response = await api.post('/learning/explain-word', { word, context });
     return response.data;
   },
 
-  translateText: async (text: string, targetLanguage: string = 'en'): Promise<{ translation: string }> => {
+  translateText: async (text, targetLanguage = 'en') => {
     const response = await api.post('/learning/translate', { text, targetLanguage });
     return response.data;
   },
 
-  generateQuiz: async (articleId: string): Promise<Quiz> => {
+  generateQuiz: async (articleId) => {
     const response = await api.post('/learning/generate-quiz', { articleId });
     return response.data;
   },

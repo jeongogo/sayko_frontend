@@ -11,30 +11,20 @@ import {
   Dimensions,
 } from 'react-native';
 // LinearGradient 대신 View를 사용
-import { NewsArticle, WordExplanation } from '../types';
 import { learningApi } from '../services/api';
 
 const { width } = Dimensions.get('window');
 
-interface Props {
-  route: {
-    params: {
-      article: NewsArticle;
-    };
-  };
-  navigation: any;
-}
-
-const ArticleScreen: React.FC<Props> = ({ route, navigation }) => {
+const ArticleScreen = ({ route, navigation }) => {
   const { article } = route.params;
-  const [selectedWord, setSelectedWord] = useState<string>('');
-  const [wordExplanation, setWordExplanation] = useState<WordExplanation | null>(null);
+  const [selectedWord, setSelectedWord] = useState('');
+  const [wordExplanation, setWordExplanation] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [translation, setTranslation] = useState<string>('');
-  const [quizAnswers, setQuizAnswers] = useState<{[key: number]: number}>({});
+  const [translation, setTranslation] = useState('');
+  const [quizAnswers, setQuizAnswers] = useState({});
 
-  const handleWordPress = async (word: string) => {
+  const handleWordPress = async (word) => {
     try {
       setLoading(true);
       setSelectedWord(word);
@@ -66,7 +56,7 @@ const ArticleScreen: React.FC<Props> = ({ route, navigation }) => {
     }
   };
 
-  const handleQuizAnswer = (questionIndex: number, answerIndex: number, correctAnswer: number) => {
+  const handleQuizAnswer = (questionIndex, answerIndex, correctAnswer) => {
     setQuizAnswers(prev => ({ ...prev, [questionIndex]: answerIndex }));
     
     if (answerIndex === correctAnswer) {
@@ -101,7 +91,7 @@ const ArticleScreen: React.FC<Props> = ({ route, navigation }) => {
     }
   ];
 
-  const renderClickableText = (text: string) => {
+  const renderClickableText = (text) => {
     const words = text.split(/(\s+)/);
     return words.map((word, index) => {
       const cleanWord = word.replace(/[.,!?;:]/g, '').trim();

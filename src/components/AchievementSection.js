@@ -1,11 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-interface AchievementSectionProps {
-  completedSections: { [key: string]: boolean };
-}
-
-const AchievementSection: React.FC<AchievementSectionProps> = ({ completedSections }) => {
+const AchievementSection = ({ completedSections }) => {
   const wordsCompleted = Object.keys(completedSections).filter(key => key.startsWith('vocab_')).length;
   const translationCompleted = completedSections.translation ? 1 : 0;
   const quizCompleted = Object.keys(completedSections).filter(key => key.startsWith('quiz_')).length;
@@ -17,7 +13,7 @@ const AchievementSection: React.FC<AchievementSectionProps> = ({ completedSectio
         <View style={styles.achievementItem}>
           <Text style={styles.achievementIcon}>📚</Text>
           <Text style={styles.achievementLabel}>Words</Text>
-          <Text style={styles.achievementCount}>{wordsCompleted}/4</Text>
+          <Text style={styles.achievementCount}>{wordsCompleted}/6</Text>
         </View>
         <View style={styles.achievementItem}>
           <Text style={styles.achievementIcon}>🌍</Text>
@@ -27,7 +23,7 @@ const AchievementSection: React.FC<AchievementSectionProps> = ({ completedSectio
         <View style={styles.achievementItem}>
           <Text style={styles.achievementIcon}>🧠</Text>
           <Text style={styles.achievementLabel}>Quiz</Text>
-          <Text style={styles.achievementCount}>{quizCompleted}/2</Text>
+          <Text style={styles.achievementCount}>{quizCompleted}/3</Text>
         </View>
       </View>
     </View>
@@ -37,20 +33,20 @@ const AchievementSection: React.FC<AchievementSectionProps> = ({ completedSectio
 const styles = StyleSheet.create({
   achievementSection: {
     backgroundColor: '#FFFFFF',
-    margin: 16,
-    borderRadius: 20,
-    padding: 20,
+    margin: 12,
+    borderRadius: 12,
+    padding: 16,
     shadowColor: '#4A90E2',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
   },
   achievementTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#2C3E50',
-    marginBottom: 16,
+    marginBottom: 12,
     textAlign: 'center',
   },
   achievementGrid: {

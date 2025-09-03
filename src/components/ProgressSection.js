@@ -1,11 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 
-interface ProgressSectionProps {
-  progressAnimation: Animated.Value;
-}
-
-const ProgressSection: React.FC<ProgressSectionProps> = ({ progressAnimation }) => {
+const ProgressSection = ({ progressAnimation }) => {
   return (
     <View style={styles.progressSection}>
       <View style={styles.progressHeader}>

@@ -1,12 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 
-interface CelebrationAnimationProps {
-  isVisible: boolean;
-  animation: Animated.Value;
-}
-
-const CelebrationAnimation: React.FC<CelebrationAnimationProps> = ({ 
+const CelebrationAnimation = ({ 
   isVisible, 
   animation 
 }) => {

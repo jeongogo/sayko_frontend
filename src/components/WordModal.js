@@ -1,16 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { WordExplanation } from '../types';
 
-interface WordModalProps {
-  visible: boolean;
-  onClose: () => void;
-  selectedWord: string;
-  wordExplanation: WordExplanation | null;
-  loading: boolean;
-}
-
-const WordModal: React.FC<WordModalProps> = ({
+const WordModal = ({
   visible,
   onClose,
   selectedWord,
