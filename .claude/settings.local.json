@@ -5,7 +5,16 @@
       "Read(D:\\workspace\\SayKo\\backend/**)",
       "Read(D:\\workspace\\SayKo\\backend/**)",
       "Read(D:\\workspace\\SayKo\\backend/**)",
-      "Read(D:\\workspace\\SayKo\\backend/**)"
+      "Read(D:\\workspace\\SayKo\\backend/**)",
+      "Read(/D:\\workspace\\SayKo\\frontend\\SayKoApp\\src\\navigation/**)",
+      "Read(/D:\\workspace\\SayKo\\frontend\\SayKoApp\\src\\screens/**)",
+      "Read(/D:\\workspace\\SayKo\\frontend\\SayKoApp\\src\\navigation/**)",
+      "Bash(npm install:*)",
+      "Read(/D:\\workspace\\SayKo\\frontend\\SayKoApp\\src\\screens/**)",
+      "Bash(npm start)",
+      "Bash(npx react-native start:*)",
+      "Bash(taskkill:*)",
+      "Bash(cmd /c:*)"
     ],
     "deny": [],
     "ask": []

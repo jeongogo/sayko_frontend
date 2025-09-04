@@ -5,7 +5,8 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { Text, View } from 'react-native';
 import HomeScreen from '../screens/HomeScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
-import ProgressScreen from '../screens/ProgressScreen';
+import KCultureScreen from '../screens/KCultureScreen';
+import KCultureDetailScreen from '../screens/KCultureDetailScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import SignUpScreen from '../screens/SignUpScreen';
 import SignInScreen from '../screens/SignInScreen';
@@ -14,6 +15,20 @@ import TermsOfServiceScreen from '../screens/TermsOfServiceScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
+
+// K-Culture Stack Navigator
+const KCultureStack = () => {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+      }}
+    >
+      <Stack.Screen name="KCultureMain" component={KCultureScreen} />
+      <Stack.Screen name="KCultureDetail" component={KCultureDetailScreen} />
+    </Stack.Navigator>
+  );
+};
 
 // Tab Navigator Component
 const TabNavigator = () => {
@@ -122,8 +137,8 @@ const TabNavigator = () => {
           }}
         />
         <Tab.Screen
-          name="Progress"
-          component={ProgressScreen}
+          name="KCulture"
+          component={KCultureStack}
           options={{
             tabBarIcon: ({ focused, color }) => (
               <View style={{
@@ -143,10 +158,10 @@ const TabNavigator = () => {
                       backgroundColor: '#4ecdc4',
                     }}
                   >
-                    <Text style={{ fontSize: 18, color: '#FFFFFF' }}>📊</Text>
+                    <Text style={{ fontSize: 18, color: '#FFFFFF' }}>🌟</Text>
                   </View>
                 ) : (
-                  <Text style={{ fontSize: 24, color }}>📊</Text>
+                  <Text style={{ fontSize: 24, color }}>🌟</Text>
                 )}
               </View>
             ),
@@ -157,7 +172,7 @@ const TabNavigator = () => {
                 fontWeight: focused ? 'bold' : '600',
                 marginTop: 2,
               }}>
-                Progress
+                K-Culture
               </Text>
             ),
           }}

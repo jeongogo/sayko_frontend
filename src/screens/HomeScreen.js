@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,52 +8,38 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { newsApi, learningApi } from '../services/api';
-import { useAuth } from '../contexts/AuthContext';
+import useNewsStore from '../stores/newsStore';
+import useAuthStore from '../stores/authStore';
 import { favoritesApi } from '../services/favoritesApi';
 
 const HomeScreen = ({ navigation }) => {
-  const { user, requireAuth } = useAuth();
-  const [article, setArticle] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [translation, setTranslation] = useState('');
-  const [quizAnswers, setQuizAnswers] = useState({});
+  const { user, requireAuth } = useAuthStore();
+  const {
+    article,
+    loading,
+    translation,
+    quizAnswers,
+    vocabulary,
+    quizQuestions,
+    loadingVocabulary,
+    loadingQuiz,
+    fetchTodayNews,
+    translateText,
+    updateQuizAnswer
+  } = useNewsStore();
 
   useEffect(() => {
     fetchTodayNews();
-  }, []);
+  }, [fetchTodayNews]);
 
-  const fetchTodayNews = async () => {
-    try {
-      setLoading(true);
-      const data = await newsApi.getTodayNews();
-      if (data.length > 0) {
-        setArticle(data[0]);
-      }
-    } catch (error) {
-      console.error('Error fetching news:', error);
-      setArticle({
-        id: 'mock_1',
-        title: 'Foreign Tourists Spend Record 5 Trillion Won in Korea!',
-        content: '"외국인 관광객들이 한국에서 쓴 국내 카드 사용액이 사상 최대치를 경신했다. 방한 외국인들이 면세점 대신 로드숍 쇼핑을 택하면서 올리브영·다이소·무신사 등 \'올다무\' 매장이 외국인 소비의 중심으로 부상했다."',
-        summary: '외국인 관광객들의 한국 내 소비가 사상 최고치를 기록',
-        url: 'https://example.com/news/1',
-        publishedAt: new Date(),
-        source: '서울경제 Seoul Economy',
-        difficulty: 'intermediate',
-        keywords: ['외국인', '관광객', '사상최대치', '경신하다', '면세점', '부상하다']
-      });
-    } finally {
-      setLoading(false);
+  const handleTranslate = async () => {
+    if (!translation && article) {
+      await translateText(article.content);
     }
   };
 
-  const handleTranslate = () => {
-    setTranslation('visible');
-  };
-
   const handleQuizAnswer = (questionIndex, answerIndex, correctAnswer) => {
-    setQuizAnswers(prev => ({ ...prev, [questionIndex]: answerIndex }));
+    updateQuizAnswer(questionIndex, answerIndex);
     
     if (answerIndex === correctAnswer) {
       setTimeout(() => {
@@ -140,33 +126,6 @@ const HomeScreen = ({ navigation }) => {
     console.log('Play Korean audio:', text);
   };
 
-  const mockVocabulary = [
-    { korean: '외국인', romanization: 'oe-guk-in', meaning: 'foreigner, foreign person' },
-    { korean: '관광객', romanization: 'gwan-gwang-gaek', meaning: 'tourist, sightseer' },
-    { korean: '사상 최대치', romanization: 'sa-sang choe-dae-chi', meaning: 'all-time high, record high' },
-    { korean: '경신하다', romanization: 'gyeong-sin-ha-da', meaning: 'to break (a record), to renew' },
-    { korean: '면세점', romanization: 'myeon-se-jeom', meaning: 'duty-free shop' },
-    { korean: '부상하다', romanization: 'bu-sang-ha-da', meaning: 'to emerge, to rise' }
-  ];
-
-  const mockQuizQuestions = [
-    {
-      question: 'What does "올다무 (OlDaMu)" refer to?',
-      options: ['Three popular Korean retail chains: Olive Young, Daiso, Musinsa', 'A type of Korean food', 'A Korean fashion trend', 'A shopping district in Seoul'],
-      correctAnswer: 0
-    },
-    {
-      question: 'Fill in the blank: 외국인들이 _____ 대신 로드숍을 선택했다.',
-      options: ['면세점 (duty-free shops)', '백화점 (department stores)', '마트 (supermarkets)', '시장 (traditional markets)'],
-      correctAnswer: 0
-    },
-    {
-      question: 'What does "사상 최대치를 경신했다" mean?',
-      options: ['Reached an all-time high / broke a record', 'Decreased significantly', 'Remained the same', 'Started for the first time'],
-      correctAnswer: 0
-    }
-  ];
-
   if (loading) {
     return (
       <View style={styles.container}>
@@ -183,7 +142,7 @@ const HomeScreen = ({ navigation }) => {
       <View style={styles.container}>
         <View style={styles.loadingContainer}>
           <Text style={styles.errorText}>No news available today</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={fetchTodayNews}>
+          <TouchableOpacity style={styles.retryButton} onPress={() => fetchTodayNews()}>
             <Text style={styles.retryButtonText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -227,49 +186,23 @@ const HomeScreen = ({ navigation }) => {
             <TouchableOpacity
               style={styles.favoriteButtonSentence}
               onPress={() => handleAddSentenceToFavorites(
-                '"외국인 관광객들이 한국에서 쓴 국내 카드 사용액이 사상 최대치를 경신했다."',
-                'The amount spent by foreign tourists using domestic cards in Korea has reached an all-time high.'
+                article.content,
+                'Translation will be available soon'
               )}
             >
               <Text style={styles.favoriteButtonText}>💝</Text>
             </TouchableOpacity>
             <TouchableOpacity 
               style={styles.sentenceContent}
-              onPress={() => playKorean('"외국인 관광객들이 한국에서 쓴 국내 카드 사용액이 사상 최대치를 경신했다."')}
+              onPress={() => playKorean(article.content)}
             >
               <Text style={styles.koreanText}>
-                "외국인 관광객들이 한국에서 쓴 국내 카드 사용액이 사상 최대치를 경신했다."
+                {article.content}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity 
               style={styles.listenButton}
-              onPress={() => playKorean('"외국인 관광객들이 한국에서 쓴 국내 카드 사용액이 사상 최대치를 경신했다."')}
-            >
-              <Text style={styles.listenButtonText}>🔊 Listen</Text>
-            </TouchableOpacity>
-          </View>
-          
-          <View style={styles.highlightSentence}>
-            <TouchableOpacity
-              style={styles.favoriteButtonSentence}
-              onPress={() => handleAddSentenceToFavorites(
-                '"방한 외국인들이 면세점 대신 로드숍 쇼핑을 택하면서 올리브영·다이소·무신사 등 \'올다무\' 매장이 외국인 소비의 중심으로 부상했다."',
-                'As foreign visitors to Korea chose roadside shop shopping instead of duty-free stores, \'OlDaMu\' stores like Olive Young, Daiso, and Musinsa have emerged as the center of foreign consumption.'
-              )}
-            >
-              <Text style={styles.favoriteButtonText}>💝</Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={styles.sentenceContent}
-              onPress={() => playKorean('"방한 외국인들이 면세점 대신 로드숍 쇼핑을 택하면서 올리브영·다이소·무신사 등 \'올다무\' 매장이 외국인 소비의 중심으로 부상했다."')}
-            >
-              <Text style={styles.koreanText}>
-                "방한 외국인들이 면세점 대신 로드숍 쇼핑을 택하면서 올리브영·다이소·무신사 등 '올다무' 매장이 외국인 소비의 중심으로 부상했다."
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={styles.listenButton}
-              onPress={() => playKorean('"방한 외국인들이 면세점 대신 로드숍 쇼핑을 택하면서 올리브영·다이소·무신사 등 \'올다무\' 매장이 외국인 소비의 중심으로 부상했다."')}
+              onPress={() => playKorean(article.content)}
             >
               <Text style={styles.listenButtonText}>🔊 Listen</Text>
             </TouchableOpacity>
@@ -279,12 +212,18 @@ const HomeScreen = ({ navigation }) => {
         {/* Translation Section */}
         <View style={styles.translationSection}>
           <Text style={styles.sectionTitle}>🌍 English Translation</Text>
-          <View style={styles.translationCard}>
-            <Text style={styles.sentenceLabel}>Sentence 1:</Text>
-            <Text style={styles.translationText}>"The amount spent by foreign tourists using domestic cards in Korea has reached an all-time high."</Text>
-            <Text style={styles.sentenceLabel}>Sentence 2:</Text>
-            <Text style={styles.translationText}>"As foreign visitors to Korea chose roadside shop shopping instead of duty-free stores, 'OlDaMu' stores like Olive Young, Daiso, and Musinsa have emerged as the center of foreign consumption."</Text>
-          </View>
+          <TouchableOpacity 
+            style={styles.translationCard}
+            onPress={handleTranslate}
+          >
+            {translation ? (
+              <Text style={styles.translationText}>{translation}</Text>
+            ) : (
+              <Text style={[styles.translationText, { textAlign: 'center', color: '#4299e1' }]}>
+                Tap here to see translation
+              </Text>
+            )}
+          </TouchableOpacity>
         </View>
 
         {/* Cultural Context Section */}
@@ -343,7 +282,13 @@ const HomeScreen = ({ navigation }) => {
 
         {/* Vocabulary Grid */}
         <View style={styles.vocabGrid}>
-          {mockVocabulary.map((item, index) => (
+          {loadingVocabulary ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color="#4299e1" />
+              <Text style={styles.loadingText}>Loading vocabulary...</Text>
+            </View>
+          ) : vocabulary.length > 0 ? (
+            vocabulary.map((item, index) => (
             <View key={index} style={styles.vocabItem}>
               <TouchableOpacity
                 style={styles.favoriteButtonVocab}
@@ -360,14 +305,23 @@ const HomeScreen = ({ navigation }) => {
                 <Text style={styles.vocabMeaning}>{item.meaning}</Text>
               </TouchableOpacity>
             </View>
-          ))}
+          ))
+          ) : (
+            <Text style={styles.noDataText}>No vocabulary available</Text>
+          )}
         </View>
 
         {/* Quiz Section */}
         <View style={styles.quizSection}>
           <Text style={styles.quizTitle}>🧠 Korean Comprehension Quiz</Text>
           
-          {mockQuizQuestions.map((question, questionIndex) => (
+          {loadingQuiz ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color="#4299e1" />
+              <Text style={styles.loadingText}>Generating quiz...</Text>
+            </View>
+          ) : quizQuestions.length > 0 ? (
+            quizQuestions.map((question, questionIndex) => (
             <View key={questionIndex} style={styles.quizQuestion}>
               <Text style={styles.questionText}>{questionIndex + 1}. {question.question}</Text>
               <View style={styles.optionsContainer}>
@@ -388,7 +342,10 @@ const HomeScreen = ({ navigation }) => {
                 ))}
               </View>
             </View>
-          ))}
+          ))
+          ) : (
+            <Text style={styles.noDataText}>No quiz questions available</Text>
+          )}
         </View>
 
         {/* Footer */}
@@ -755,6 +712,13 @@ const styles = StyleSheet.create({
   selectedOptionText: {
     color: '#FFFFFF',
     fontWeight: 'bold',
+  },
+  noDataText: {
+    fontSize: 14,
+    color: '#718096',
+    textAlign: 'center',
+    padding: 20,
+    fontStyle: 'italic',
   },
   
   // Footer
